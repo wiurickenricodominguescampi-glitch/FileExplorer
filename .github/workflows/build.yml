@@ -1,0 +1,28 @@
+name: Build UWP AppX
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restaurar pacotes NuGet
+        run: nuget restore FileExplorer.sln
+
+      - name: Compilar AppX
+        run: msbuild FileExplorer.sln /p:Configuration=Release /p:Platform=x64 /p:AppxBundle=Always /p:UapAppxPackageBuildMode=SideloadOnly /p:AppxPackageSigningEnabled=false
+
+      - name: Disponibilizar AppX para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileExplorer-AppX
+          path: '**/AppPackages/**/*'
